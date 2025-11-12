@@ -1,0 +1,1 @@
+["patient_id", "age", "gender", "weight_kg", "height_cm", "BMI", "heart_rate_bpm", "blood_glucose_mg/dL", "blood_pressure_sys", "blood_pressure_dia", "oxygen_saturation", "temperature_celsius", "gait_stability_index", "step_count", "sleep_duration_hours", "activity_level", "heart_rate_filtered", "gait_filtered", "anomaly_detected", "recommendation"]

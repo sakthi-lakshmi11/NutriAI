@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personalized Health Monitoring & Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f6f9fc;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    input, button, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      background: #007BFF;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .output {
+      background: #f0f0f0;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Personalized Health Monitoring & Chatbot</h1>
+  <div class="container">
+    <!-- Health Monitoring Section -->
+    <div class="card">
+      <h2>Health Monitoring</h2>
+      <label>Heart Rate (BPM):</label>
+      <input type="number" id="heartRate" placeholder="Enter heart rate" />
+      
+      <label>Step Count:</label>
+      <input type="number" id="stepCount" placeholder="Enter steps" />
+      
+      <label>Sleep Duration (hours):</label>
+      <input type="number" id="sleepDuration" placeholder="Enter sleep hours" />
+      
+      <button onclick="getPrediction()">Get Prediction</button>
+      <div id="predictionOutput" class="output"></div>
+    </div>
+
+    <!-- Chatbot Section -->
+    <div class="card">
+      <h2>Health Chatbot</h2>
+      <textarea id="chatInput" rows="3" placeholder="Ask me about health, fitness, or wellness..."></textarea>
+      <button onclick="askChatbot()">Ask</button>
+      <button onclick="startListening()">🎤 Speak</button>
+      <div id="chatOutput" class="output"></div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------
+    // Health Monitoring
+    // ------------------------
+    async function getPrediction() {
+      const heartRate = document.getElementById("heartRate").value;
+      const stepCount = document.getElementById("stepCount").value;
+      const sleepDuration = document.getElementById("sleepDuration").value;
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          heart_rate_bpm: Number(heartRate),
+          step_count: Number(stepCount),
+          sleep_duration_hours: Number(sleepDuration)
+        })
+      });
+
+      const data = await response.json();
+      document.getElementById("predictionOutput").innerText =
+        `Prediction: ${data.prediction}\nRecommendation: ${data.recommendation}`;
+    }
+
+    // ------------------------
+    // Chatbot
+    // ------------------------
+    async function askChatbot() {
+      const question = document.getElementById("chatInput").value;
+      if (!question.trim()) return;
+
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+
+      const data = await response.json();
+      document.getElementById("chatOutput").innerText = `Answer: ${data.answer}`;
+
+      // Speak out the answer
+      const utterance = new SpeechSynthesisUtterance(data.answer);
+      speechSynthesis.speak(utterance);
+    }
+
+    // ------------------------
+    // Speech-to-Text
+    // ------------------------
+    function startListening() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+      recognition.start();
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("chatInput").value = transcript;
+      };
+
+      recognition.onerror = function(event) {
+        alert("Speech recognition error: " + event.error);
+      };
+    }
+  </script>
+</body>
+</html>
